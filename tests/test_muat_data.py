@@ -236,3 +236,12 @@ def test_blok_waktu_teks_rusak_dibuang(tmp_path):
     assert pd.api.types.is_datetime64_any_dtype(hasil["waktu"])
     assert hasil["tinggi"].tolist() == [900009, 900010]
     assert (hasil["waktu"].max() - hasil["waktu"].min()) == pd.Timedelta(minutes=10)
+
+
+def test_txid_berspasi_dianggap_sama(tmp_path):
+    path = _tulis_paus(tmp_path, ["transfer", "transfer", "transfer"])
+    df = pd.read_csv(path)
+    df["txid"] = ["abc", " abc ", "def"]
+    df.to_csv(path, index=False)
+    hasil = muat_data.muat_paus(path)
+    assert hasil["txid"].tolist() == ["abc", "def"]

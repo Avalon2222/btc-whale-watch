@@ -63,7 +63,9 @@ def muat_paus(path: Path = PATH_PAUS, ambang_btc: float = 0.0) -> pd.DataFrame:
     total = pd.to_numeric(df["total_btc"], errors="coerce").replace([float("inf"), float("-inf")], float("nan"))
     df = df.assign(total_btc=total)
     df = df[df["total_btc"] >= ambang_btc]
-    # txid yang sama tercatat dua kali (misalnya hasil gabung CSV manual) tidak boleh dihitung ganda.
+    # txid yang sama tercatat dua kali (misalnya hasil gabung CSV manual) tidak boleh dihitung ganda;
+    # spasi di ujung (" abc" vs "abc") dibersihkan dulu supaya duplikatnya benar-benar terdeteksi.
+    df = df.assign(txid=df["txid"].astype(str).str.strip())
     df = df.drop_duplicates("txid")
     # Transaksi dari blok yang sama berbagi waktu; mergesort menjaga urutan di CSV.
     return df.sort_values("waktu", kind="mergesort").reset_index(drop=True)
