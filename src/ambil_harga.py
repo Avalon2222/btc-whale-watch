@@ -69,9 +69,13 @@ def perbarui_csv(jam: float | None = None, path: Path = PATH_HARGA) -> pd.DataFr
     if jam is not None:
         mulai, sampai = sekarang - timedelta(hours=jam), sekarang
     elif PATH_BLOK.exists():
-        blok = pd.read_csv(PATH_BLOK, parse_dates=["waktu"])
-        mulai = blok["waktu"].min() - timedelta(hours=2)
-        sampai = min(blok["waktu"].max() + timedelta(hours=4, minutes=10), sekarang)
+        blok = pd.read_csv(PATH_BLOK)
+        # Satu waktu rusak membuat kolomnya teks dan pengurangan timedelta gagal; baca per nilai, lewati yang rusak.
+        waktu_blok = pd.to_datetime(blok["waktu"], errors="coerce").dropna()
+        if waktu_blok.empty:
+            raise ValueError(f"{PATH_BLOK.name}: tidak ada waktu blok yang terbaca")
+        mulai = waktu_blok.min() - timedelta(hours=2)
+        sampai = min(waktu_blok.max() + timedelta(hours=4, minutes=10), sekarang)
     else:
         mulai, sampai = sekarang - timedelta(hours=24), sekarang
 
