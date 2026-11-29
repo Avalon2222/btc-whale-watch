@@ -62,6 +62,10 @@ def muat_paus(path: Path = PATH_PAUS, ambang_btc: float = 0.0) -> pd.DataFrame:
     # total_btc berupa teks rusak atau inf dibuang; inf membuat nilai USD dan peringkat paus kacau.
     total = pd.to_numeric(df["total_btc"], errors="coerce").replace([float("inf"), float("-inf")], float("nan"))
     df = df.assign(total_btc=total)
+    # Kolom detail juga harus angka: satu sel teks membuat seluruh kolom jadi teks dan format
+    # ":,.2f" di panel detail transaksi gagal dengan ValueError.
+    for kolom in ["tinggi_blok", "jumlah_input", "jumlah_output", "input_btc", "fee_btc", "output_terbesar_btc"]:
+        df[kolom] = pd.to_numeric(df[kolom], errors="coerce")
     df = df[df["total_btc"] >= ambang_btc]
     # txid yang sama tercatat dua kali (misalnya hasil gabung CSV manual) tidak boleh dihitung ganda;
     # spasi di ujung (" abc" vs "abc") dibersihkan dulu supaya duplikatnya benar-benar terdeteksi.

@@ -245,3 +245,17 @@ def test_txid_berspasi_dianggap_sama(tmp_path):
     df.to_csv(path, index=False)
     hasil = muat_data.muat_paus(path)
     assert hasil["txid"].tolist() == ["abc", "def"]
+
+
+def test_kolom_detail_teks_rusak_jadi_angka(tmp_path):
+    path = _tulis_paus(tmp_path, ["transfer", "transfer"])
+    df = pd.read_csv(path)
+    df["total_btc"] = [60.0, 70.0]
+    df["fee_btc"] = ["0.0001", "-"]
+    df["jumlah_input"] = ["3", "?"]
+    df.to_csv(path, index=False)
+    hasil = muat_data.muat_paus(path)
+    assert hasil["fee_btc"].iloc[0] == 0.0001 and pd.isna(hasil["fee_btc"].iloc[1])
+    assert hasil["jumlah_input"].iloc[0] == 3 and pd.isna(hasil["jumlah_input"].iloc[1])
+    # format angka seperti di panel detail tidak lagi gagal
+    assert f"{hasil['fee_btc'].iloc[0]:.8f}" == "0.00010000"
