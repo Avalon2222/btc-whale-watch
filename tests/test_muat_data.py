@@ -222,3 +222,17 @@ def test_blok_tinggi_teks_dibuang_dan_urut_angka(tmp_path):
     hasil = muat_data.muat_blok(path)
     assert hasil["tinggi"].tolist() == [900009, 900010]
     assert hasil["hash"].tolist() == ["a", "b"]
+
+
+def test_blok_waktu_teks_rusak_dibuang(tmp_path):
+    path = tmp_path / "blok.csv"
+    pd.DataFrame({
+        "tinggi": [900010, 900011, 900009],
+        "hash": ["b", "c", "a"],
+        "waktu": ["2026-01-01 00:10", "entah", "2026-01-01 00:00"],
+        "jumlah_tx": [10, 5, 20], "jumlah_paus": [1, 0, 2], "btc_paus": [60.0, 0.0, 120.0],
+    }).to_csv(path, index=False)
+    hasil = muat_data.muat_blok(path)
+    assert pd.api.types.is_datetime64_any_dtype(hasil["waktu"])
+    assert hasil["tinggi"].tolist() == [900009, 900010]
+    assert (hasil["waktu"].max() - hasil["waktu"].min()) == pd.Timedelta(minutes=10)
