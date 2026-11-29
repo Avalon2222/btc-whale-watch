@@ -95,6 +95,9 @@ def muat_blok(path: Path = PATH_BLOK) -> pd.DataFrame:
     # Blok yang tercatat dua kali (CSV digabung manual) membuat jumlah blok & rentang jam ikut dobel.
     # Tinggi berupa teks ("x") membuat urutannya menurut abjad ("10" < "9"); jadikan angka dulu.
     df = df.assign(tinggi=pd.to_numeric(df["tinggi"], errors="coerce"))
-    df = df.dropna(subset=["tinggi"]).drop_duplicates("tinggi", keep="last")
+    # Satu waktu rusak membuat seluruh kolom tersimpan sebagai teks, dan rentang jam di app
+    # (waktu.max() - waktu.min()) gagal dengan TypeError; ubah per nilai dan buang yang tidak terbaca.
+    df = df.assign(waktu=pd.to_datetime(df["waktu"], errors="coerce"))
+    df = df.dropna(subset=["tinggi", "waktu"]).drop_duplicates("tinggi", keep="last")
     df["tinggi"] = df["tinggi"].astype(int)
     return df.sort_values("tinggi").reset_index(drop=True)
