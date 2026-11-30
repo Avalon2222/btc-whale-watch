@@ -92,7 +92,7 @@ with st.sidebar:
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di tiap bagian")
 
     st.divider()
-    if st.button("🔄 Fetch blok terbaru (±1 jam)", use_container_width=True):
+    if st.button("🔄 Fetch blok terbaru (±1 jam)", width="stretch"):
         with st.spinner("Mengambil blok dari mempool.space dan blockchain.info…"):
             st.session_state["pesan_update"] = perbarui_dari_internet()
         st.rerun()
@@ -195,7 +195,7 @@ with tab_linimasa:
     fig.update_yaxes(title_text="BTC / jam", row=2, col=1, gridcolor="#eeede9")
     fig.update_xaxes(gridcolor="#eeede9")
 
-    pilihan = st.plotly_chart(fig, use_container_width=True, on_select="rerun", selection_mode="points", key="linimasa")
+    pilihan = st.plotly_chart(fig, width="stretch", on_select="rerun", selection_mode="points", key="linimasa")
 
     titik = pilihan.get("selection", {}).get("points", []) if pilihan else []
     titik = [p for p in titik if p.get("customdata")]
@@ -250,7 +250,7 @@ with tab_daftar:
     kolom_tampil = ["waktu", "total_btc", "nilai_usd", "pola", "jumlah_input", "jumlah_output",
                     "bulat", "r_sebelum_pct", "r_15m_pct", "r_60m_pct", "r_240m_pct", "tautan"]
     st.dataframe(
-        tabel[kolom_tampil], use_container_width=True, hide_index=True, height=520,
+        tabel[kolom_tampil], width="stretch", hide_index=True, height=520,
         column_config={
             "waktu": st.column_config.DatetimeColumn("Waktu (UTC)", format="DD MMM HH:mm"),
             "total_btc": st.column_config.NumberColumn("BTC", format="%.2f"),
@@ -295,14 +295,14 @@ with tab_dampak:
                             yaxis_title="rata-rata |perubahan harga| (%)", plot_bgcolor="#fcfcfb",
                             paper_bgcolor="#fcfcfb", legend=dict(orientation="h", y=1.1, x=0), bargap=0.3)
         fig_r.update_yaxes(gridcolor="#eeede9", rangemode="tozero")
-        st.plotly_chart(fig_r, use_container_width=True)
+        st.plotly_chart(fig_r, width="stretch")
     with c_tabel:
         tampil = ringkas.rename(columns={
             "horizon_menit": "Menit", "jumlah": "n", "rata_rata_pct": "Rata-rata",
             "persen_naik": "% naik", "rasio_vs_baseline": "vs baseline",
         })[["Menit", "n", "Rata-rata", "% naik", "vs baseline"]]
         st.dataframe(tampil.style.format({"Rata-rata": "{:+.3f}%", "% naik": "{:.0f}%", "vs baseline": "{:.2f}×"}),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
         st.caption("Rata-rata = perubahan harga bertanda (naik positif). % naik = porsi transaksi yang diikuti harga naik.")
         rasio_1j = ringkas.set_index("horizon_menit").loc[60, "rasio_vs_baseline"]
         if pd.notna(rasio_1j):
@@ -363,7 +363,7 @@ with tab_dampak:
         fig_p.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), yaxis_title=f"rata-rata perubahan {horizon_pola} menit (%)",
                             plot_bgcolor="#fcfcfb", paper_bgcolor="#fcfcfb", bargap=0.4)
         fig_p.update_yaxes(gridcolor="#eeede9", zeroline=True, zerolinecolor="#6b6a66")
-        st.plotly_chart(fig_p, use_container_width=True)
+        st.plotly_chart(fig_p, width="stretch")
     with c_ket:
         st.markdown(
             "- **Distribusi** (1 dompet membayar banyak alamat) biasanya penarikan massal dari bursa: koin keluar dari bursa.\n"
@@ -390,7 +390,7 @@ with tab_dampak:
                         yaxis_title="|perubahan harga| jam berikutnya (%)", plot_bgcolor="#fcfcfb", paper_bgcolor="#fcfcfb")
     fig_j.update_xaxes(gridcolor="#eeede9")
     fig_j.update_yaxes(gridcolor="#eeede9")
-    st.plotly_chart(fig_j, use_container_width=True)
+    st.plotly_chart(fig_j, width="stretch")
     kor = banding["korelasi_spearman"]
     if pd.notna(kor):
         kuat = "lemah" if abs(kor) < 0.2 else ("sedang" if abs(kor) < 0.5 else "kuat")
