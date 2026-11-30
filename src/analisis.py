@@ -228,3 +228,17 @@ def singkat_txid(txid: str, panjang: int = 8) -> str:
     # Panjang nol/negatif lewat slicing [:panjang] memotong dari belakang dan hasilnya kacau.
     panjang = max(panjang, 1)
     return f"{txid[:panjang]}…{txid[-4:]}" if len(txid) > panjang + 5 else txid
+
+
+def paus_per_jam_hari(paus: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah transaksi paus dan BTC yang dipindahkan per jam UTC (0-23), dari semua hari dalam rentang.
+
+    Selalu 24 baris; jam tanpa paus tetap muncul dengan nilai 0 supaya pola sepi juga kelihatan.
+    """
+    jam = _naif_utc(pd.to_datetime(paus["waktu"], errors="coerce")).dt.hour
+    btc = pd.to_numeric(paus["total_btc"], errors="coerce").fillna(0)
+    grup = pd.DataFrame({"jam": jam, "btc": btc}).dropna(subset=["jam"]).astype({"jam": int}).groupby("jam")
+    hasil = pd.DataFrame({"jam": range(24)})
+    hasil["jumlah"] = hasil["jam"].map(grup.size()).fillna(0).astype(int)
+    hasil["total_btc"] = hasil["jam"].map(grup["btc"].sum()).fillna(0.0)
+    return hasil

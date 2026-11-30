@@ -240,6 +240,17 @@ with tab_linimasa:
                 'ukuran = (paus["total_btc"] ** 0.5) * skala', language="python",
             )
 
+    with st.expander("🕒 Jam berapa paus paling sering bergerak?"):
+        per_jam = analisis.paus_per_jam_hari(paus)
+        fig_jam = go.Figure(go.Bar(
+            x=per_jam["jam"], y=per_jam["jumlah"], marker_color=WARNA_HARGA,
+            customdata=per_jam["total_btc"], hovertemplate="Jam %{x}:00 UTC<br>%{y} transaksi<br>%{customdata:,.0f} BTC<extra></extra>",
+        ))
+        fig_jam.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10), xaxis=dict(title="Jam (UTC)", dtick=2),
+                              yaxis=dict(title="Transaksi paus"))
+        st.plotly_chart(fig_jam, width="stretch")
+        st.caption("Gabungan semua hari dalam rentang. 07:00 WIB = 00:00 UTC.")
+
 # ---------------------------------------------------------------------------
 # Tab 2: Daftar paus
 # ---------------------------------------------------------------------------

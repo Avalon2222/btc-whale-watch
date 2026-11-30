@@ -249,3 +249,19 @@ def test_singkat_txid_spasi_di_ujung_dibersihkan():
     assert analisis.singkat_txid(" abcdefghijklmnopqrstuvwxyz ") == "abcdefgh…wxyz"
     assert analisis.singkat_txid("  abc  ") == "abc"
     assert analisis.singkat_txid("   ") == "-"
+
+
+def test_paus_per_jam_hari_selalu_24_jam():
+    paus = buat_paus(["2026-01-01 03:10", "2026-01-02 03:50", "2026-01-02 21:00"], total_btc=[100.0, 50.0, 10.0])
+    hasil = analisis.paus_per_jam_hari(paus)
+    assert list(hasil["jam"]) == list(range(24))
+    assert int(hasil.loc[3, "jumlah"]) == 2 and hasil.loc[3, "total_btc"] == 150.0
+    assert int(hasil.loc[21, "jumlah"]) == 1
+    assert int(hasil["jumlah"].sum()) == 3
+
+
+def test_paus_per_jam_hari_waktu_berzona_diubah_ke_utc():
+    paus = buat_paus(["2026-01-01 03:00"])
+    paus["waktu"] = pd.to_datetime(["2026-01-01 10:00"]).tz_localize("Asia/Jakarta")
+    hasil = analisis.paus_per_jam_hari(paus)
+    assert int(hasil.loc[3, "jumlah"]) == 1
