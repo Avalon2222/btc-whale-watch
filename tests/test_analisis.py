@@ -265,3 +265,23 @@ def test_paus_per_jam_hari_waktu_berzona_diubah_ke_utc():
     paus["waktu"] = pd.to_datetime(["2026-01-01 10:00"]).tz_localize("Asia/Jakarta")
     hasil = analisis.paus_per_jam_hari(paus)
     assert int(hasil.loc[3, "jumlah"]) == 1
+
+
+def test_alamat_teratas_urut_menurut_frekuensi():
+    paus = buat_paus(["2026-01-01 00:00", "2026-01-01 01:00", "2026-01-01 02:00", "2026-01-01 03:00"])
+    paus["alamat_terbesar"] = ["bc1qA", " bc1qB", "bc1qB ", "bc1qA"]
+    paus["output_terbesar_btc"] = [10.0, 40.0, 40.0, 5.0]
+    hasil = analisis.alamat_teratas(paus)
+    # sama-sama 2 kali, B menerima lebih banyak BTC; spasi di ujung alamat diabaikan
+    assert list(hasil["alamat"]) == ["bc1qB", "bc1qA"]
+    assert list(hasil["jumlah"]) == [2, 2]
+    assert hasil.loc[0, "total_btc"] == 80.0
+    assert hasil.loc[1, "terakhir"] == pd.Timestamp("2026-01-01 03:00")
+
+
+def test_alamat_teratas_kosong_dan_batas_negatif():
+    paus = buat_paus(["2026-01-01 00:00"])
+    paus["alamat_terbesar"] = [None]
+    assert analisis.alamat_teratas(paus).empty
+    paus["alamat_terbesar"] = ["bc1qA"]
+    assert analisis.alamat_teratas(paus, n=-3).empty

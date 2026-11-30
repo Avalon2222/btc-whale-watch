@@ -242,3 +242,19 @@ def paus_per_jam_hari(paus: pd.DataFrame) -> pd.DataFrame:
     hasil["jumlah"] = hasil["jam"].map(grup.size()).fillna(0).astype(int)
     hasil["total_btc"] = hasil["jam"].map(grup["btc"].sum()).fillna(0.0)
     return hasil
+
+
+def alamat_teratas(paus: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """Alamat penerima output terbesar yang paling sering muncul: kandidat dompet bursa atau kustodian.
+
+    Alamat kosong dilewati; urut menurut jumlah transaksi, lalu total BTC yang diterima.
+    """
+    kolom = ["alamat", "jumlah", "total_btc", "terakhir"]
+    alamat = paus["alamat_terbesar"].fillna("").astype(str).str.strip()
+    kerja = paus.assign(alamat=alamat, btc=pd.to_numeric(paus["output_terbesar_btc"], errors="coerce").fillna(0))
+    kerja = kerja[kerja["alamat"] != ""]
+    if kerja.empty:
+        return pd.DataFrame(columns=kolom)
+    hasil = kerja.groupby("alamat").agg(jumlah=("alamat", "size"), total_btc=("btc", "sum"), terakhir=("waktu", "max")).reset_index()
+    hasil = hasil.sort_values(["jumlah", "total_btc", "alamat"], ascending=[False, False, True], kind="mergesort")
+    return hasil.head(max(n, 0)).reset_index(drop=True)[kolom]
