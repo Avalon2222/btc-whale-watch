@@ -256,7 +256,10 @@ with tab_linimasa:
 # ---------------------------------------------------------------------------
 
 with tab_daftar:
-    tabel = reaksi.sort_values("total_btc", ascending=False).copy()
+    teks_cari = st.text_input("🔎 Cari txid atau alamat", placeholder="tempel sebagian txid / alamat bc1q…")
+    tabel = analisis.cari_transaksi(reaksi, teks_cari).sort_values("total_btc", ascending=False).copy()
+    if teks_cari.strip():
+        st.caption(f"{len(tabel):,} dari {len(reaksi):,} transaksi cocok.")
     tabel["tautan"] = tabel["txid"].map(URL_TX.format)
     kolom_tampil = ["waktu", "total_btc", "nilai_usd", "pola", "jumlah_input", "jumlah_output",
                     "bulat", "r_sebelum_pct", "r_15m_pct", "r_60m_pct", "r_240m_pct", "tautan"]

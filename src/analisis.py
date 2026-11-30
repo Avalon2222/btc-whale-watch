@@ -258,3 +258,18 @@ def alamat_teratas(paus: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     hasil = kerja.groupby("alamat").agg(jumlah=("alamat", "size"), total_btc=("btc", "sum"), terakhir=("waktu", "max")).reset_index()
     hasil = hasil.sort_values(["jumlah", "total_btc", "alamat"], ascending=[False, False, True], kind="mergesort")
     return hasil.head(max(n, 0)).reset_index(drop=True)[kolom]
+
+
+def cari_transaksi(tabel: pd.DataFrame, teks: str) -> pd.DataFrame:
+    """Saring tabel paus menurut potongan txid atau alamat (tidak peka huruf besar-kecil).
+
+    Teks kosong mengembalikan semua baris; spasi di ujung teks yang ditempel diabaikan.
+    """
+    kunci = str(teks or "").strip().lower()
+    if not kunci:
+        return tabel.copy()
+    topeng = pd.Series(False, index=tabel.index)
+    for kolom in ("txid", "alamat_terbesar"):
+        if kolom in tabel.columns:
+            topeng |= tabel[kolom].fillna("").astype(str).str.lower().str.contains(kunci, regex=False)
+    return tabel[topeng].copy()
