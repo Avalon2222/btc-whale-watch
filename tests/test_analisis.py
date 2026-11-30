@@ -285,3 +285,13 @@ def test_alamat_teratas_kosong_dan_batas_negatif():
     assert analisis.alamat_teratas(paus).empty
     paus["alamat_terbesar"] = ["bc1qA"]
     assert analisis.alamat_teratas(paus, n=-3).empty
+
+
+def test_cari_transaksi_menurut_txid_atau_alamat():
+    paus = buat_paus(["2026-01-01 00:00", "2026-01-01 01:00", "2026-01-01 02:00"])
+    paus["txid"] = ["ABCdef01", "99ffee", "123abc"]
+    paus["alamat_terbesar"] = ["bc1qzzz", "bc1qXYZ", None]
+    assert list(analisis.cari_transaksi(paus, "abc")["txid"]) == ["ABCdef01", "123abc"]
+    assert list(analisis.cari_transaksi(paus, "  xyz ")["txid"]) == ["99ffee"]
+    assert analisis.cari_transaksi(paus, "tidakada").empty
+    assert len(analisis.cari_transaksi(paus, "")) == 3
