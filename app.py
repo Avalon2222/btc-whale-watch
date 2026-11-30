@@ -282,6 +282,21 @@ with tab_daftar:
         file_name="transaksi_paus_terfilter.csv", mime="text/csv",
     )
 
+    st.markdown("**Alamat penerima yang paling sering muncul**")
+    st.caption("Alamat yang menerima output terbesar berulang kali biasanya dompet bursa atau kustodian, bukan paus perorangan.")
+    langganan = analisis.alamat_teratas(paus, 10)
+    langganan["tautan"] = langganan["alamat"].map("https://mempool.space/address/{}".format)
+    st.dataframe(
+        langganan, width="stretch", hide_index=True,
+        column_config={
+            "alamat": "Alamat",
+            "jumlah": st.column_config.NumberColumn("Transaksi"),
+            "total_btc": st.column_config.NumberColumn("BTC diterima", format="%.2f"),
+            "terakhir": st.column_config.DatetimeColumn("Terakhir (UTC)", format="DD MMM HH:mm"),
+            "tautan": st.column_config.LinkColumn("mempool.space", display_text="buka ↗"),
+        },
+    )
+
 # ---------------------------------------------------------------------------
 # Tab 3: Dampak ke harga
 # ---------------------------------------------------------------------------
