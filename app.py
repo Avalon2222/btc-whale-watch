@@ -296,6 +296,21 @@ with tab_daftar:
         file_name="transaksi_paus_terfilter.csv", mime="text/csv",
     )
 
+    with st.expander("💸 Berapa fee yang dibayar paus?"):
+        fee = analisis.fee_per_pola(paus)
+        fee["pola"] = fee["pola"].map(LABEL_POLA).fillna(fee["pola"])
+        st.dataframe(
+            fee, width="stretch", hide_index=True,
+            column_config={
+                "pola": "Pola",
+                "jumlah": st.column_config.NumberColumn("Transaksi"),
+                "fee_median_sat": st.column_config.NumberColumn("Fee median (sat)", format="%.0f"),
+                "fee_maks_sat": st.column_config.NumberColumn("Fee maks (sat)", format="%.0f"),
+                "sat_per_btc": st.column_config.NumberColumn("Sat per BTC dipindah", format="%.2f"),
+            },
+        )
+        st.caption("1 BTC = 100.000.000 satoshi. Fee tidak bergantung pada jumlah BTC, melainkan ukuran transaksi dalam byte.")
+
     st.markdown("**Blok dengan BTC paus terbanyak**")
     blok_rentang = blok[blok["waktu"] >= batas_waktu]
     sibuk = analisis.blok_tersibuk(blok_rentang, 10)

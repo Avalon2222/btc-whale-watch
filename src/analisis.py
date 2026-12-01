@@ -310,3 +310,26 @@ def blok_tersibuk(blok: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     kerja["porsi_paus_pct"] = (pd.to_numeric(kerja["jumlah_paus"], errors="coerce") / tx.where(tx > 0) * 100).round(2)
     kerja = kerja.sort_values(["btc_paus", "tinggi"], ascending=[False, True], kind="mergesort")
     return kerja.head(max(n, 0)).reset_index(drop=True)[kolom]
+
+
+def fee_per_pola(paus: pd.DataFrame) -> pd.DataFrame:
+    """Median dan maksimum fee (dalam satoshi) per pola transaksi, plus fee per BTC yang dipindahkan.
+
+    Konsolidasi (banyak input) biasanya membayar fee lebih mahal karena transaksinya lebih besar dalam byte.
+    Fee kosong/negatif dilewati.
+    """
+    kolom = ["pola", "jumlah", "fee_median_sat", "fee_maks_sat", "sat_per_btc"]
+    fee = pd.to_numeric(paus["fee_btc"], errors="coerce")
+    btc = pd.to_numeric(paus["total_btc"], errors="coerce")
+    kerja = pd.DataFrame({"pola": paus["pola"], "fee_sat": fee * 1e8, "btc": btc})
+    kerja = kerja[kerja["fee_sat"].notna() & (kerja["fee_sat"] >= 0) & kerja["pola"].notna()]
+    if kerja.empty:
+        return pd.DataFrame(columns=kolom)
+    grup = kerja.groupby("pola")
+    hasil = pd.DataFrame({
+        "jumlah": grup.size(),
+        "fee_median_sat": grup["fee_sat"].median().round(0),
+        "fee_maks_sat": grup["fee_sat"].max().round(0),
+        "sat_per_btc": (grup["fee_sat"].sum() / grup["btc"].sum()).round(2),
+    }).reset_index()
+    return hasil.sort_values(["fee_median_sat", "pola"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
