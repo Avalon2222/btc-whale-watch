@@ -349,3 +349,17 @@ def test_fee_per_pola_tanpa_fee_valid():
     paus = buat_paus(["2026-01-01 00:00"])
     paus["fee_btc"] = [-1.0]
     assert analisis.fee_per_pola(paus).empty
+
+
+def test_temuan_cepat_jam_pola_dan_bulat():
+    paus = buat_paus(["2026-01-01 03:10", "2026-01-01 03:40", "2026-01-01 05:00"],
+                     total_btc=[100.0, 100.0, 600.0], pola=["transfer", "transfer", "konsolidasi"])
+    paus["bulat"] = [True, False, None]
+    kalimat = analisis.temuan_cepat(paus)
+    assert kalimat[0] == "Jam tersibuk: 03:00 UTC (10:00 WIB) dengan 2 transaksi."
+    assert kalimat[1] == "Pola konsolidasi memindahkan 75% dari total BTC."
+    assert kalimat[2].startswith("1 dari 3 transaksi bernilai bulat")
+
+
+def test_temuan_cepat_kosong():
+    assert analisis.temuan_cepat(buat_paus([])) == []

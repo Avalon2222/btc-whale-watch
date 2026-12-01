@@ -155,6 +155,9 @@ tab_linimasa, tab_daftar, tab_dampak, tab_cara = st.tabs(["📈 Timeline", "📋
 # ---------------------------------------------------------------------------
 
 with tab_linimasa:
+    temuan = analisis.temuan_cepat(paus)
+    if temuan:
+        st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
     st.caption("Garis = harga BTC-USD per 5 menit (Coinbase). Gelembung = transaksi paus; makin besar makin banyak BTC. "
                "Arahkan kursor untuk detail, klik untuk kartu lengkap.")
 
