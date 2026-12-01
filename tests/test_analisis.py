@@ -295,3 +295,18 @@ def test_cari_transaksi_menurut_txid_atau_alamat():
     assert list(analisis.cari_transaksi(paus, "  xyz ")["txid"]) == ["99ffee"]
     assert analisis.cari_transaksi(paus, "tidakada").empty
     assert len(analisis.cari_transaksi(paus, "")) == 3
+
+
+def test_sebaran_ukuran_empat_kelas_dan_batas_bawah():
+    paus = buat_paus(["2026-01-01 00:00"] * 5, total_btc=[120.0, 499.9, 1000.0, 4200.0, 8000.0])
+    hasil = analisis.sebaran_ukuran(paus)
+    assert list(hasil["kelas"]) == ["< 500 BTC", "500–1.000 BTC", "1.000–5.000 BTC", "≥ 5.000 BTC"]
+    assert list(hasil["jumlah"]) == [2, 0, 2, 1]
+    assert hasil.loc[2, "total_btc"] == pytest.approx(5200.0)
+    assert hasil["persen_btc"].sum() == pytest.approx(100.0, abs=0.2)
+
+
+def test_sebaran_ukuran_tanpa_paus():
+    hasil = analisis.sebaran_ukuran(buat_paus([]))
+    assert list(hasil["jumlah"]) == [0, 0, 0, 0]
+    assert (hasil["persen_btc"] == 0).all()

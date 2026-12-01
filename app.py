@@ -251,6 +251,17 @@ with tab_linimasa:
         st.plotly_chart(fig_jam, width="stretch")
         st.caption("Gabungan semua hari dalam rentang. 07:00 WIB = 00:00 UTC.")
 
+    with st.expander("📏 Seberapa besar paus-pausnya?"):
+        ukuran = analisis.sebaran_ukuran(paus)
+        fig_ukuran = go.Figure(go.Bar(
+            x=ukuran["kelas"], y=ukuran["jumlah"], marker_color=WARNA_HARGA, text=ukuran["jumlah"], textposition="outside",
+            customdata=ukuran[["total_btc", "persen_btc"]].values,
+            hovertemplate="%{x}<br>%{y} transaksi<br>%{customdata[0]:,.0f} BTC (%{customdata[1]:.1f}%)<extra></extra>",
+        ))
+        fig_ukuran.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(title="Transaksi paus"))
+        st.plotly_chart(fig_ukuran, width="stretch")
+        st.caption("Sedikit transaksi raksasa sering memindahkan BTC lebih banyak daripada puluhan transaksi kecil.")
+
 # ---------------------------------------------------------------------------
 # Tab 2: Daftar paus
 # ---------------------------------------------------------------------------

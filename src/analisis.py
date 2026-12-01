@@ -273,3 +273,24 @@ def cari_transaksi(tabel: pd.DataFrame, teks: str) -> pd.DataFrame:
         if kolom in tabel.columns:
             topeng |= tabel[kolom].fillna("").astype(str).str.lower().str.contains(kunci, regex=False)
     return tabel[topeng].copy()
+
+
+KELAS_UKURAN = [(0, 500, "< 500 BTC"), (500, 1_000, "500–1.000 BTC"), (1_000, 5_000, "1.000–5.000 BTC"),
+                (5_000, float("inf"), "≥ 5.000 BTC")]
+
+
+def sebaran_ukuran(paus: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah transaksi dan total BTC per kelas ukuran (< 500, 500–1.000, 1.000–5.000, ≥ 5.000 BTC).
+
+    Selalu 4 baris berurutan dari kecil ke besar; kelas tanpa transaksi tetap muncul dengan nilai 0.
+    Batas bawah ikut kelasnya (tepat 1.000 BTC masuk kelas 1.000–5.000).
+    """
+    btc = pd.to_numeric(paus["total_btc"], errors="coerce")
+    baris = []
+    for bawah, atas, label in KELAS_UKURAN:
+        topeng = (btc >= bawah) & (btc < atas)
+        baris.append({"kelas": label, "jumlah": int(topeng.sum()), "total_btc": float(btc[topeng].sum())})
+    hasil = pd.DataFrame(baris)
+    total = hasil["total_btc"].sum()
+    hasil["persen_btc"] = (hasil["total_btc"] / total * 100).round(1) if total > 0 else 0.0
+    return hasil
