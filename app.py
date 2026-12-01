@@ -296,6 +296,23 @@ with tab_daftar:
         file_name="transaksi_paus_terfilter.csv", mime="text/csv",
     )
 
+    st.markdown("**Blok dengan BTC paus terbanyak**")
+    blok_rentang = blok[blok["waktu"] >= batas_waktu]
+    sibuk = analisis.blok_tersibuk(blok_rentang, 10)
+    sibuk["tautan"] = sibuk["tinggi"].map("https://mempool.space/block/{}".format)
+    st.dataframe(
+        sibuk, width="stretch", hide_index=True,
+        column_config={
+            "tinggi": st.column_config.NumberColumn("Blok", format="%d"),
+            "waktu": st.column_config.DatetimeColumn("Waktu (UTC)", format="DD MMM HH:mm"),
+            "jumlah_tx": st.column_config.NumberColumn("Transaksi"),
+            "jumlah_paus": st.column_config.NumberColumn("Paus"),
+            "btc_paus": st.column_config.NumberColumn("BTC paus", format="%.0f"),
+            "porsi_paus_pct": st.column_config.NumberColumn("Porsi paus", format="%.2f%%"),
+            "tautan": st.column_config.LinkColumn("mempool.space", display_text="buka ↗"),
+        },
+    )
+
     st.markdown("**Alamat penerima yang paling sering muncul**")
     st.caption("Alamat yang menerima output terbesar berulang kali biasanya dompet bursa atau kustodian, bukan paus perorangan.")
     langganan = analisis.alamat_teratas(paus, 10)

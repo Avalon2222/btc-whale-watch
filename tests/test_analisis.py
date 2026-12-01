@@ -310,3 +310,23 @@ def test_sebaran_ukuran_tanpa_paus():
     hasil = analisis.sebaran_ukuran(buat_paus([]))
     assert list(hasil["jumlah"]) == [0, 0, 0, 0]
     assert (hasil["persen_btc"] == 0).all()
+
+
+def test_blok_tersibuk_urut_btc_paus_dan_porsi():
+    blok = pd.DataFrame({
+        "tinggi": [10, 11, 12],
+        "waktu": pd.to_datetime(["2026-01-01 00:00", "2026-01-01 00:10", "2026-01-01 00:20"]),
+        "jumlah_tx": [4000, 0, 2000],
+        "jumlah_paus": [20, 0, 50],
+        "btc_paus": [3000.0, None, 9000.0],
+    })
+    hasil = analisis.blok_tersibuk(blok, 2)
+    assert list(hasil["tinggi"]) == [12, 10]
+    assert hasil.loc[0, "porsi_paus_pct"] == pytest.approx(2.5)
+    semua = analisis.blok_tersibuk(blok, 5)
+    assert semua.loc[2, "btc_paus"] == 0.0 and pd.isna(semua.loc[2, "porsi_paus_pct"])
+
+
+def test_blok_tersibuk_kosong():
+    kosong = pd.DataFrame(columns=["tinggi", "waktu", "jumlah_tx", "jumlah_paus", "btc_paus"])
+    assert analisis.blok_tersibuk(kosong).empty
