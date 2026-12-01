@@ -294,3 +294,19 @@ def sebaran_ukuran(paus: pd.DataFrame) -> pd.DataFrame:
     total = hasil["total_btc"].sum()
     hasil["persen_btc"] = (hasil["total_btc"] / total * 100).round(1) if total > 0 else 0.0
     return hasil
+
+
+def blok_tersibuk(blok: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """n blok yang memuat BTC paus paling banyak, lengkap dengan porsi transaksi paus di blok itu.
+
+    `porsi_paus_pct` = jumlah_paus / jumlah_tx * 100; blok dengan jumlah_tx 0 atau kosong diberi NaN.
+    """
+    kolom = ["tinggi", "waktu", "jumlah_tx", "jumlah_paus", "btc_paus", "porsi_paus_pct"]
+    if blok.empty:
+        return pd.DataFrame(columns=kolom)
+    kerja = blok.copy()
+    kerja["btc_paus"] = pd.to_numeric(kerja["btc_paus"], errors="coerce").fillna(0.0)
+    tx = pd.to_numeric(kerja["jumlah_tx"], errors="coerce")
+    kerja["porsi_paus_pct"] = (pd.to_numeric(kerja["jumlah_paus"], errors="coerce") / tx.where(tx > 0) * 100).round(2)
+    kerja = kerja.sort_values(["btc_paus", "tinggi"], ascending=[False, True], kind="mergesort")
+    return kerja.head(max(n, 0)).reset_index(drop=True)[kolom]
