@@ -333,3 +333,26 @@ def fee_per_pola(paus: pd.DataFrame) -> pd.DataFrame:
         "sat_per_btc": (grup["fee_sat"].sum() / grup["btc"].sum()).round(2),
     }).reset_index()
     return hasil.sort_values(["fee_median_sat", "pola"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
+
+
+def temuan_cepat(paus: pd.DataFrame) -> list[str]:
+    """Kalimat temuan singkat dari transaksi paus yang lolos filter (jam tersibuk, pola dominan, nilai bulat).
+
+    Mengembalikan list kosong jika tidak ada transaksi.
+    """
+    if paus.empty:
+        return []
+    kalimat = []
+    btc = pd.to_numeric(paus["total_btc"], errors="coerce").fillna(0)
+    per_jam = paus_per_jam_hari(paus)
+    if per_jam["jumlah"].sum():
+        puncak = per_jam.sort_values(["jumlah", "jam"], ascending=[False, True], kind="mergesort").iloc[0]
+        jam_wib = (int(puncak["jam"]) + 7) % 24
+        kalimat.append(f"Jam tersibuk: {int(puncak['jam']):02d}:00 UTC ({jam_wib:02d}:00 WIB) dengan {int(puncak['jumlah'])} transaksi.")
+    pola = paus.assign(btc=btc).groupby("pola")["btc"].sum().sort_values(ascending=False, kind="mergesort")
+    if len(pola) and btc.sum() > 0:
+        kalimat.append(f"Pola {pola.index[0]} memindahkan {pola.iloc[0] / btc.sum() * 100:.0f}% dari total BTC.")
+    if "bulat" in paus.columns:
+        bulat = paus["bulat"].fillna(False).astype(bool)
+        kalimat.append(f"{int(bulat.sum())} dari {len(paus)} transaksi bernilai bulat (sering tanda transfer antar dompet milik sendiri).")
+    return kalimat
