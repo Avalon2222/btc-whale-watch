@@ -330,3 +330,22 @@ def test_blok_tersibuk_urut_btc_paus_dan_porsi():
 def test_blok_tersibuk_kosong():
     kosong = pd.DataFrame(columns=["tinggi", "waktu", "jumlah_tx", "jumlah_paus", "btc_paus"])
     assert analisis.blok_tersibuk(kosong).empty
+
+
+def test_fee_per_pola_median_dalam_satoshi():
+    paus = buat_paus(["2026-01-01 00:00"] * 4, total_btc=[100.0, 100.0, 200.0, 50.0],
+                     pola=["konsolidasi", "konsolidasi", "transfer", "transfer"])
+    paus["fee_btc"] = [0.0002, 0.0004, 0.00001, None]
+    hasil = analisis.fee_per_pola(paus)
+    assert list(hasil["pola"]) == ["konsolidasi", "transfer"]
+    assert hasil.loc[0, "fee_median_sat"] == pytest.approx(30000)
+    assert hasil.loc[0, "fee_maks_sat"] == pytest.approx(40000)
+    assert hasil.loc[0, "sat_per_btc"] == pytest.approx(300.0)
+    # Fee kosong dilewati: transfer hanya dihitung satu kali.
+    assert hasil.loc[1, "jumlah"] == 1
+
+
+def test_fee_per_pola_tanpa_fee_valid():
+    paus = buat_paus(["2026-01-01 00:00"])
+    paus["fee_btc"] = [-1.0]
+    assert analisis.fee_per_pola(paus).empty
