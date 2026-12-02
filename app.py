@@ -298,6 +298,11 @@ with tab_daftar:
         "⬇️ Download CSV (sesuai filter)", tabel.drop(columns=["tautan"]).to_csv(index=False).encode(),
         file_name="transaksi_paus_terfilter.csv", mime="text/csv",
     )
+    st.download_button(
+        "📝 Unduh laporan Markdown", laporan.laporan_markdown(reaksi, pembanding, ambang, jam_terakhir).encode("utf-8"),
+        file_name="laporan_whale_watch.md", mime="text/markdown",
+        help="Angka utama, transaksi terbesar, dan reaksi harga vs baseline sesuai filter, dalam format Markdown.",
+    )
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: txid ganda, nilai BTC tidak wajar, fee negatif, waktu kosong. "
                    "Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

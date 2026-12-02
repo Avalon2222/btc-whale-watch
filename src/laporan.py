@@ -44,3 +44,37 @@ def cek_kualitas(paus: pd.DataFrame) -> pd.DataFrame:
     catat("Pola kosong", pola_kosong, pola_kosong > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(reaksi: pd.DataFrame, pembanding: pd.DataFrame, ambang: float, jam_terakhir: int, n_teratas: int = 5) -> str:
+    """Laporan Markdown: filter, angka utama, paus terbesar, dan reaksi harga per horizon vs baseline."""
+    baris = [
+        f"# BTC Whale Watch: ≥ {ambang:g} BTC dalam {jam_terakhir} jam terakhir",
+        "",
+        f"- Transaksi paus: **{len(reaksi):,}**",
+    ]
+    if reaksi.empty:
+        baris += ["", "_Tidak ada transaksi yang lolos filter._"]
+        return "\n".join(baris)
+    btc = pd.to_numeric(reaksi["total_btc"], errors="coerce").fillna(0)
+    baris.append(f"- Total BTC berpindah: **{btc.sum():,.0f} BTC**")
+    if "nilai_usd" in reaksi.columns and reaksi["nilai_usd"].notna().any():
+        baris.append(f"- Nilai saat transaksi: **${reaksi['nilai_usd'].fillna(0).sum():,.0f}**")
+    pola = reaksi.groupby("pola")["total_btc"].sum().sort_values(ascending=False, kind="mergesort")
+    baris.append(f"- Pola dominan: **{pola.index[0]}** ({pola.iloc[0] / btc.sum() * 100:.0f}% BTC)" if btc.sum() else "- Pola dominan: -")
+    for kalimat in analisis.temuan_cepat(reaksi):
+        baris.append(f"- {kalimat}")
+
+    teratas = reaksi.sort_values("total_btc", ascending=False, kind="mergesort").head(n_teratas)
+    baris += ["", f"## {len(teratas)} transaksi terbesar", "", "| Waktu (UTC) | BTC | Pola | txid |", "|---|---|---|---|"]
+    for r in teratas.itertuples():
+        waktu = pd.Timestamp(r.waktu).strftime("%d %b %H:%M")
+        baris.append(f"| {waktu} | {r.total_btc:,.2f} | {r.pola} | `{analisis.singkat_txid(r.txid)}` |")
+
+    ring = analisis.ringkasan_reaksi(reaksi, pembanding)
+    baris += ["", "## Reaksi harga vs baseline", "", "| Horizon | Rata-rata |return| | Baseline | Rasio |", "|---|---|---|---|"]
+    for r in ring.itertuples():
+        rasio = f"{r.rasio_vs_baseline:.2f}×" if pd.notna(r.rasio_vs_baseline) else "-"
+        baris.append(f"| +{r.horizon_menit} menit | {r.rata_abs_pct:.3f}% | {r.baseline_abs_pct:.3f}% | {rasio} |")
+    baris += ["", "_Sumber: mempool.space dan Binance, diolah di BTC Whale Watch._"]
+    return "\n".join(baris)
