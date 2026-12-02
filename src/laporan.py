@@ -78,3 +78,23 @@ def laporan_markdown(reaksi: pd.DataFrame, pembanding: pd.DataFrame, ambang: flo
         baris.append(f"| +{r.horizon_menit} menit | {r.rata_abs_pct:.3f}% | {r.baseline_abs_pct:.3f}% | {rasio} |")
     baris += ["", "_Sumber: mempool.space dan Binance, diolah di BTC Whale Watch._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(reaksi: pd.DataFrame, ambang: float, jam_terakhir: int, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum filter saat ini, siap ditempel ke media sosial."""
+    if reaksi.empty:
+        return f"BTC Whale Watch: tidak ada transaksi ≥ {ambang:g} BTC dalam {jam_terakhir} jam terakhir."
+    btc = pd.to_numeric(reaksi["total_btc"], errors="coerce").fillna(0)
+    terbesar = reaksi.loc[btc.idxmax()]
+    teks = (
+        f"BTC Whale Watch: {len(reaksi):,} transaksi ≥ {ambang:g} BTC dalam {jam_terakhir} jam terakhir, "
+        f"total {btc.sum():,.0f} BTC berpindah. Terbesar {float(terbesar['total_btc']):,.0f} BTC ({terbesar['pola']}). "
+    )
+    if "r_60m_pct" in reaksi.columns:
+        r = pd.to_numeric(reaksi["r_60m_pct"], errors="coerce").replace([float("inf"), float("-inf")], float("nan")).dropna()
+        if len(r):
+            teks += f"Harga 1 jam sesudahnya rata-rata {r.mean():+.2f}%. "
+    teks += "#Bitcoin #onchain"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

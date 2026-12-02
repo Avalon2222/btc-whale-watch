@@ -61,3 +61,19 @@ def test_laporan_markdown_kosong():
     reaksi, pembanding = _reaksi_kecil()
     teks = laporan.laporan_markdown(reaksi.iloc[0:0], pembanding, 500, 6)
     assert "Transaksi paus: **0**" in teks and "Tidak ada transaksi" in teks
+
+
+def test_teks_bagikan_lengkap():
+    reaksi, _ = _reaksi_kecil()
+    teks = laporan.teks_bagikan(reaksi, 100, 24)
+    assert teks.startswith("BTC Whale Watch: 2 transaksi ≥ 100 BTC dalam 24 jam terakhir, total 400 BTC berpindah.")
+    assert "Terbesar 300 BTC (konsolidasi)" in teks
+    assert "Harga 1 jam sesudahnya rata-rata +" in teks
+    assert teks.endswith("#Bitcoin #onchain") and len(teks) <= 280
+
+
+def test_teks_bagikan_dipotong_dan_kosong():
+    reaksi, _ = _reaksi_kecil()
+    pendek = laporan.teks_bagikan(reaksi, 100, 24, batas=50)
+    assert len(pendek) == 50 and pendek.endswith("…")
+    assert "tidak ada transaksi ≥ 500 BTC" in laporan.teks_bagikan(reaksi.iloc[0:0], 500, 6)

@@ -303,6 +303,9 @@ with tab_daftar:
         file_name="laporan_whale_watch.md", mime="text/markdown",
         help="Angka utama, transaksi terbesar, dan reaksi harga vs baseline sesuai filter, dalam format Markdown.",
     )
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum filter saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(reaksi, ambang, jam_terakhir), language=None)
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: txid ganda, nilai BTC tidak wajar, fee negatif, waktu kosong. "
                    "Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
