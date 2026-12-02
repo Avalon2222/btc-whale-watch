@@ -36,3 +36,28 @@ def test_cek_kualitas_menangkap_masalah():
 def test_cek_kualitas_kosong():
     hasil = laporan.cek_kualitas(buat_paus([]))
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def _reaksi_kecil():
+    from src import analisis
+    harga = buat_harga()
+    paus = buat_paus(["2026-01-01 02:00", "2026-01-01 03:00"], total_btc=[100.0, 300.0], pola=["transfer", "konsolidasi"])
+    reaksi = analisis.hitung_reaksi(paus, harga)
+    return reaksi, analisis.baseline(harga)
+
+
+def test_laporan_markdown_lengkap():
+    reaksi, pembanding = _reaksi_kecil()
+    teks = laporan.laporan_markdown(reaksi, pembanding, 100, 24)
+    assert teks.startswith("# BTC Whale Watch: ≥ 100 BTC dalam 24 jam terakhir")
+    assert "Transaksi paus: **2**" in teks
+    assert "Total BTC berpindah: **400 BTC**" in teks
+    assert "Pola dominan: **konsolidasi** (75% BTC)" in teks
+    assert "| 01 Jan 03:00 | 300.00 | konsolidasi |" in teks
+    assert "| +60 menit |" in teks
+
+
+def test_laporan_markdown_kosong():
+    reaksi, pembanding = _reaksi_kecil()
+    teks = laporan.laporan_markdown(reaksi.iloc[0:0], pembanding, 500, 6)
+    assert "Transaksi paus: **0**" in teks and "Tidak ada transaksi" in teks
