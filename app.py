@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import ambil_blok, ambil_harga, analisis, muat_data
+from src import ambil_blok, ambil_harga, analisis, laporan, muat_data
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
 
@@ -298,6 +298,10 @@ with tab_daftar:
         "⬇️ Download CSV (sesuai filter)", tabel.drop(columns=["tautan"]).to_csv(index=False).encode(),
         file_name="transaksi_paus_terfilter.csv", mime="text/csv",
     )
+    with st.expander("🩺 Cek kualitas data (sesuai filter)"):
+        st.caption("Pemeriksaan otomatis: txid ganda, nilai BTC tidak wajar, fee negatif, waktu kosong. "
+                   "Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(tabel), width="stretch", hide_index=True)
 
     with st.expander("💸 Berapa fee yang dibayar paus?"):
         fee = analisis.fee_per_pola(paus)
