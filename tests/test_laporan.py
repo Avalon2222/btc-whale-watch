@@ -77,3 +77,19 @@ def test_teks_bagikan_dipotong_dan_kosong():
     pendek = laporan.teks_bagikan(reaksi, 100, 24, batas=50)
     assert len(pendek) == 50 and pendek.endswith("…")
     assert "tidak ada transaksi ≥ 500 BTC" in laporan.teks_bagikan(reaksi.iloc[0:0], 500, 6)
+
+
+def test_kamus_kolom_terisi_dan_keterangan():
+    paus = buat_paus(["2026-01-01 01:00", "2026-01-01 02:00"], total_btc=[100.0, float("nan")])
+    paus.loc[0, "alamat_terbesar"] = ""
+    kamus = laporan.kamus_kolom(paus).set_index("kolom")
+    assert kamus.loc["total_btc", "terisi_persen"] == 50.0
+    assert kamus.loc["alamat_terbesar", "terisi_persen"] == 50.0  # string kosong = belum terisi
+    assert kamus.loc["alamat_terbesar", "contoh"] == "bc1q"
+    assert kamus.loc["pola", "keterangan"].startswith("Klasifikasi")
+    assert kamus.loc["txid", "contoh"] == "tx0"
+
+
+def test_kamus_kolom_kosong_dan_keterangan_kustom():
+    kamus = laporan.kamus_kolom(pd.DataFrame(columns=["x"]), {"x": "uji"})
+    assert kamus.iloc[0].to_dict() == {"kolom": "x", "tipe": "object", "terisi_persen": 0.0, "contoh": "", "keterangan": "uji"}
