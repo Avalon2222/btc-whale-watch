@@ -98,3 +98,39 @@ def teks_bagikan(reaksi: pd.DataFrame, ambang: float, jam_terakhir: int, batas: 
     if len(teks) > batas:
         teks = teks[: batas - 1].rstrip() + "…"
     return teks
+
+
+KETERANGAN_KOLOM = {
+    "txid": "ID transaksi (hash) di jaringan Bitcoin",
+    "waktu": "Waktu blok tempat transaksi ditambang (UTC)",
+    "tinggi_blok": "Nomor blok",
+    "jumlah_input": "Banyak input transaksi", "jumlah_output": "Banyak output transaksi",
+    "total_btc": "Total BTC pada output", "input_btc": "Total BTC pada input",
+    "fee_btc": "Biaya transaksi dalam BTC",
+    "output_terbesar_btc": "Output tunggal terbesar", "alamat_terbesar": "Alamat penerima output terbesar",
+    "pola": "Klasifikasi: transfer, konsolidasi, distribusi, dsb.",
+    "bulat": "Apakah nilainya bulat (sering transfer internal)",
+    "nilai_usd": "Nilai USD pada harga saat transaksi",
+    "harga_saat": "Harga BTC/USDT saat transaksi",
+    "r_sebelum_pct": "Perubahan harga 1 jam sebelum transaksi (%)",
+    "r_15m_pct": "Perubahan harga 15 menit sesudah (%)", "r_60m_pct": "Perubahan harga 1 jam sesudah (%)",
+    "r_240m_pct": "Perubahan harga 4 jam sesudah (%)",
+}
+
+
+def kamus_kolom(df: pd.DataFrame, keterangan: dict[str, str] | None = None) -> pd.DataFrame:
+    """Kamus kolom otomatis: nama, tipe data, persentase terisi, contoh nilai, dan keterangan."""
+    keterangan = KETERANGAN_KOLOM if keterangan is None else keterangan
+    baris = []
+    for kolom in df.columns:
+        seri = df[kolom]
+        terisi = seri.notna() & ~seri.astype(str).str.strip().eq("")
+        contoh = seri[terisi]
+        baris.append({
+            "kolom": kolom,
+            "tipe": str(seri.dtype),
+            "terisi_persen": round(float(terisi.mean() * 100), 1) if len(seri) else 0.0,
+            "contoh": str(contoh.iloc[0]) if len(contoh) else "",
+            "keterangan": keterangan.get(kolom, ""),
+        })
+    return pd.DataFrame(baris, columns=["kolom", "tipe", "terisi_persen", "contoh", "keterangan"])
