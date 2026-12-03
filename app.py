@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import ambil_blok, ambil_harga, analisis, glosarium, laporan, muat_data
+from src import ambil_blok, ambil_harga, analisis, glosarium, laporan, muat_data, tautan
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
 
@@ -72,11 +72,17 @@ harga_terakhir = float(harga["close"].iloc[-1])
 # ---------------------------------------------------------------------------
 
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("🐋 Whale Watch")
     st.caption("*Someone always moves first.*")
 
     ambang = st.slider(
-        "Whale threshold (BTC)", min_value=50, max_value=2000, value=500, step=50,
+        "Whale threshold (BTC)", min_value=50, max_value=2000, value=tautan.baca_angka(params_url, "ambang", 50, 2000, 500), step=50,
         help="Transaksi dengan total output di bawah angka ini diabaikan. "
              f"Data tersimpan hanya memuat transaksi ≥ {ambil_blok.AMBANG_SIMPAN_BTC:.0f} BTC.",
     )
@@ -86,9 +92,11 @@ with st.sidebar:
     jam_terakhir = st.slider("Range (last hours of data)", 6, total_jam, total_jam, step=1)
 
     pola_dipilih = st.multiselect(
-        "Transaction pattern", list(LABEL_POLA), default=list(LABEL_POLA), format_func=LABEL_POLA.get,
+        "Transaction pattern", list(LABEL_POLA), format_func=LABEL_POLA.get,
+        default=tautan.baca_daftar(params_url, "pola", list(LABEL_POLA), list(LABEL_POLA)),
     )
-    hanya_bulat = st.checkbox("Round amounts only (e.g. exactly 1,000 BTC)", value=False)
+    hanya_bulat = st.checkbox("Round amounts only (e.g. exactly 1,000 BTC)",
+                              value=tautan.baca_saklar(params_url, "bulat", False))
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di tiap bagian")
 
     st.divider()
