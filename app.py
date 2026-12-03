@@ -97,6 +97,13 @@ with st.sidebar:
     )
     hanya_bulat = st.checkbox("Round amounts only (e.g. exactly 1,000 BTC)",
                               value=tautan.baca_saklar(params_url, "bulat", False))
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"ambang": ambang, "pola": pola_dipilih, "bulat": hanya_bulat}
+    bawaan_url = {"ambang": 500, "pola": list(LABEL_POLA), "bulat": False}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di tiap bagian")
 
     st.divider()
