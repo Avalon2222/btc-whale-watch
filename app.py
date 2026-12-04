@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import ambil_blok, ambil_harga, analisis, glosarium, laporan, muat_data, tautan
+from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, laporan, muat_data, tautan
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
 
@@ -213,7 +213,7 @@ with tab_linimasa:
     fig.update_yaxes(title_text="BTC / jam", row=2, col=1, gridcolor="#eeede9")
     fig.update_xaxes(gridcolor="#eeede9")
 
-    pilihan = st.plotly_chart(fig, width="stretch", on_select="rerun", selection_mode="points", key="linimasa")
+    pilihan = aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch", on_select="rerun", selection_mode="points", key="linimasa")
 
     titik = pilihan.get("selection", {}).get("points", []) if pilihan else []
     titik = [p for p in titik if p.get("customdata")]
@@ -266,7 +266,7 @@ with tab_linimasa:
         ))
         fig_jam.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10), xaxis=dict(title="Jam (UTC)", dtick=2),
                               yaxis=dict(title="Transaksi paus"))
-        st.plotly_chart(fig_jam, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g2", fig_jam, width="stretch")
         st.caption("Gabungan semua hari dalam rentang. 07:00 WIB = 00:00 UTC.")
 
     with st.expander("📏 Seberapa besar paus-pausnya?"):
@@ -277,7 +277,7 @@ with tab_linimasa:
             hovertemplate="%{x}<br>%{y} transaksi<br>%{customdata[0]:,.0f} BTC (%{customdata[1]:.1f}%)<extra></extra>",
         ))
         fig_ukuran.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(title="Transaksi paus"))
-        st.plotly_chart(fig_ukuran, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g3", fig_ukuran, width="stretch")
         st.caption("Sedikit transaksi raksasa sering memindahkan BTC lebih banyak daripada puluhan transaksi kecil.")
 
 # ---------------------------------------------------------------------------
@@ -403,7 +403,7 @@ with tab_dampak:
                             yaxis_title="rata-rata |perubahan harga| (%)", plot_bgcolor="#fcfcfb",
                             paper_bgcolor="#fcfcfb", legend=dict(orientation="h", y=1.1, x=0), bargap=0.3)
         fig_r.update_yaxes(gridcolor="#eeede9", rangemode="tozero")
-        st.plotly_chart(fig_r, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g4", fig_r, width="stretch")
     with c_tabel:
         tampil = ringkas.rename(columns={
             "horizon_menit": "Menit", "jumlah": "n", "rata_rata_pct": "Rata-rata",
@@ -471,7 +471,7 @@ with tab_dampak:
         fig_p.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), yaxis_title=f"rata-rata perubahan {horizon_pola} menit (%)",
                             plot_bgcolor="#fcfcfb", paper_bgcolor="#fcfcfb", bargap=0.4)
         fig_p.update_yaxes(gridcolor="#eeede9", zeroline=True, zerolinecolor="#6b6a66")
-        st.plotly_chart(fig_p, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", fig_p, width="stretch")
     with c_ket:
         st.markdown(
             "- **Distribusi** (1 dompet membayar banyak alamat) biasanya penarikan massal dari bursa: koin keluar dari bursa.\n"
@@ -498,7 +498,7 @@ with tab_dampak:
                         yaxis_title="|perubahan harga| jam berikutnya (%)", plot_bgcolor="#fcfcfb", paper_bgcolor="#fcfcfb")
     fig_j.update_xaxes(gridcolor="#eeede9")
     fig_j.update_yaxes(gridcolor="#eeede9")
-    st.plotly_chart(fig_j, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g6", fig_j, width="stretch")
     kor = banding["korelasi_spearman"]
     if pd.notna(kor):
         kuat = "lemah" if abs(kor) < 0.2 else ("sedang" if abs(kor) < 0.5 else "kuat")
