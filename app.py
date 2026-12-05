@@ -589,8 +589,8 @@ Coinbase /products/BTC-USD/candles ───► data/btc_harga_5menit.csv
    hanya tebakan dari bentuk transaksi.
 3. **Satu transaksi ≠ satu pelaku.** Bursa merapikan saldo internal dalam transaksi besar setiap hari; itu bukan
    "paus membeli" atau "paus menjual".
-4. **Rentang data pendek** (beberapa hari). Hasil bisa berubah total di minggu yang berbeda. Tombol di sidebar
-   menambah blok terbaru; untuk rentang panjang jalankan `python -m src.ambil_blok --jam 168`.
+4. **Rentang data pendek** (7 hari terakhir, diperbarui otomatis setiap hari). Hasil bisa berubah total di minggu
+   yang berbeda. Tombol di sidebar menambah blok terbaru; untuk rentang lain jalankan `python -m src.perbarui_harian --hari 14`.
 5. Harga dari satu bursa (Coinbase). Bursa lain bisa berbeda beberapa dolar.
 
 ### Bukan saran investasi

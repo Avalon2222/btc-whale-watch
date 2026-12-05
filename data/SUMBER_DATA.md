@@ -1,8 +1,11 @@
 # Sumber data
 
 Semua file di folder ini dibuat otomatis oleh skrip di `src/` dari API publik, gratis, tanpa API key.
-File yang ada di repo adalah **snapshot** supaya dashboard tetap jalan tanpa internet. Perbarui dengan
-`python -m src.ambil_blok --jam 24` lalu `python -m src.ambil_harga`, atau tombol di sidebar app.
+File yang ada di repo adalah **snapshot** supaya dashboard tetap jalan tanpa internet. Snapshot ini diperbarui
+otomatis setiap hari (22:23 UTC) oleh `.github/workflows/perbarui-data.yml`, yang menjalankan
+`python -m src.perbarui_harian`: unduh blok baru, buang blok dan transaksi yang lebih tua dari 7 hari, lalu
+lengkapi harga. Blok yang lebih baru dari candle terakhir menunggu sampai besok supaya harganya sudah ada.
+Bisa juga manual dengan `python -m src.ambil_blok --jam 24` lalu `python -m src.ambil_harga`, atau tombol di sidebar app.
 
 ## 1. `transaksi_paus.csv` — transaksi dengan total output ≥ 50 BTC
 
