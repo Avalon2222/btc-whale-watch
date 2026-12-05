@@ -108,18 +108,3 @@ def muat_blok(path: Path = PATH_BLOK) -> pd.DataFrame:
     df["tinggi"] = df["tinggi"].astype(int)
     return df.sort_values("tinggi").reset_index(drop=True)
 
-
-def versi_data(paths: tuple[Path, ...] = (PATH_PAUS, PATH_HARGA, PATH_BLOK)) -> tuple:
-    """Sidik jari file data (waktu ubah + ukuran) untuk kunci cache di app.
-
-    Workflow harian hanya mengganti CSV, bukan kode. Tanpa kunci ini, st.cache_data
-    tetap memakai data lama sampai app di-reboot.
-    """
-    hasil = []
-    for p in paths:
-        try:
-            info = Path(p).stat()
-            hasil.append((str(p), info.st_mtime_ns, info.st_size))
-        except FileNotFoundError:
-            hasil.append((str(p), None, None))
-    return tuple(hasil)
