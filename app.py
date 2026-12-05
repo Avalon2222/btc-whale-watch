@@ -66,7 +66,11 @@ def fmt_usd(x: float) -> str:
     return f"${x:,.0f}"
 
 
-paus_semua, harga, blok = muat_semua(muat_data.versi_data())
+# Sidik jari CSV (waktu ubah + ukuran). Dihitung di sini, bukan di src/, supaya tetap jalan
+# walaupun Streamlit Cloud masih memegang versi lama modul src/ di memori.
+VERSI_DATA = tuple((p.stat().st_mtime_ns, p.stat().st_size)
+                   for p in (muat_data.PATH_PAUS, muat_data.PATH_HARGA, muat_data.PATH_BLOK))
+paus_semua, harga, blok = muat_semua(VERSI_DATA)
 harga_terakhir = float(harga["close"].iloc[-1])
 
 # ---------------------------------------------------------------------------
