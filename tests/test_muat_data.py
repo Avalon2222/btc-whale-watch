@@ -259,3 +259,17 @@ def test_kolom_detail_teks_rusak_jadi_angka(tmp_path):
     assert hasil["jumlah_input"].iloc[0] == 3 and pd.isna(hasil["jumlah_input"].iloc[1])
     # format angka seperti di panel detail tidak lagi gagal
     assert f"{hasil['fee_btc'].iloc[0]:.8f}" == "0.00010000"
+
+
+def test_versi_data_berubah_saat_file_diganti(tmp_path):
+    path = tmp_path / "blok.csv"
+    path.write_text("a\n1\n")
+    awal = muat_data.versi_data((path,))
+    assert muat_data.versi_data((path,)) == awal
+    path.write_text("a\n1\n2\n")
+    assert muat_data.versi_data((path,)) != awal
+
+
+def test_versi_data_file_hilang_tidak_error(tmp_path):
+    hasil = muat_data.versi_data((tmp_path / "tidak_ada.csv",))
+    assert hasil == ((str(tmp_path / "tidak_ada.csv"), None, None),)
