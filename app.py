@@ -35,7 +35,9 @@ URL_TX = "https://mempool.space/tx/{}"
 # ---------------------------------------------------------------------------
 
 @st.cache_data(show_spinner=False)
-def muat_semua():
+def muat_semua(versi: tuple | None = None):
+    # versi = sidik jari file CSV. Tidak dipakai di dalam, tetapi ikut jadi kunci cache:
+    # begitu workflow harian mengganti data, cache lama otomatis tidak terpakai.
     return muat_data.muat_paus(), muat_data.muat_harga(), muat_data.muat_blok()
 
 
@@ -64,7 +66,7 @@ def fmt_usd(x: float) -> str:
     return f"${x:,.0f}"
 
 
-paus_semua, harga, blok = muat_semua()
+paus_semua, harga, blok = muat_semua(muat_data.versi_data())
 harga_terakhir = float(harga["close"].iloc[-1])
 
 # ---------------------------------------------------------------------------
