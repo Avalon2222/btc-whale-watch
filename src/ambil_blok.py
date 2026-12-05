@@ -227,11 +227,15 @@ def perbarui_data(
     path_paus: Path = PATH_PAUS,
     jeda_detik: float = 0.5,
     laporkan=print,
+    maks_blok: int | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Ambil blok dalam `jam` terakhir yang belum ada di CSV, lalu simpan.
 
     Aman dijalankan berulang: blok yang sudah diproses dilewati, jadi kalau
     koneksi putus di tengah jalan tinggal jalankan lagi.
+
+    `maks_blok` membatasi jumlah blok yang diunduh dalam satu kali jalan. Yang
+    diambil duluan selalu blok terbaru; sisanya menunggu jalan berikutnya.
     """
     df_blok = _muat_atau_kosong(path_blok, KOLOM_BLOK)
     df_paus = _muat_atau_kosong(path_paus, KOLOM_PAUS)
@@ -242,6 +246,10 @@ def perbarui_data(
     batas = int(time.time() - jam * 3600)
     kandidat = [b for b in daftar_blok(batas) if b["tinggi"] not in sudah]
     laporkan(f"{len(kandidat)} blok baru dalam {jam} jam terakhir")
+    if maks_blok is not None and len(kandidat) > maks_blok:
+        # daftar_blok mengurutkan dari yang terbaru, jadi potongan depan = blok paling baru.
+        laporkan(f"Dibatasi {maks_blok} blok terbaru; {len(kandidat) - maks_blok} sisanya menyusul di jalan berikutnya")
+        kandidat = kandidat[:maks_blok]
 
     baris_blok, baris_paus = [], []
     for i, b in enumerate(kandidat, 1):
@@ -266,6 +274,7 @@ def perbarui_data(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Unduh blok terbaru dan saring transaksi paus.")
     parser.add_argument("--jam", type=float, default=6, help="berapa jam ke belakang (default 6)")
+    parser.add_argument("--maks-blok", type=int, default=None, help="batas blok yang diunduh sekali jalan")
     args = parser.parse_args()
-    blok, paus = perbarui_data(jam=args.jam)
+    blok, paus = perbarui_data(jam=args.jam, maks_blok=args.maks_blok)
     print(f"OK: {len(blok)} blok, {len(paus)} transaksi paus tersimpan di {FOLDER_DATA}")

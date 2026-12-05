@@ -242,3 +242,34 @@ def test_saring_paus_melewati_transaksi_null():
     besar = buat_tx("besar", [120], [100, 19.9])
     hasil = ambil_blok.saring_paus(buat_blok([None, besar, "rusak"]), ambang_btc=50)
     assert [p["txid"] for p in hasil] == ["besar"]
+
+
+def test_perbarui_data_maks_blok_ambil_yang_terbaru(tmp_path, monkeypatch):
+    # daftar_blok memberi urutan terbaru dulu.
+    monkeypatch.setattr(ambil_blok, "daftar_blok", lambda batas: [
+        {"tinggi": t, "hash": f"h{t}", "waktu": 0} for t in (900003, 900002, 900001)
+    ])
+    diunduh = []
+
+    def isi(h):
+        diunduh.append(h)
+        return buat_blok([buat_tx(f"t{h}", [80], [79.9])], tinggi=int(h[1:]))
+
+    monkeypatch.setattr(ambil_blok, "ambil_isi_blok", isi)
+    pesan = []
+    blok, _ = ambil_blok.perbarui_data(
+        jam=1, path_blok=tmp_path / "blok.csv", path_paus=tmp_path / "paus.csv",
+        jeda_detik=0, laporkan=pesan.append, maks_blok=2,
+    )
+    assert diunduh == ["h900003", "h900002"]
+    assert sorted(blok["tinggi"]) == [900002, 900003]
+    assert any("1 sisanya" in p for p in pesan)
+
+    # Jalan berikutnya melanjutkan blok yang tertunda.
+    diunduh.clear()
+    blok, _ = ambil_blok.perbarui_data(
+        jam=1, path_blok=tmp_path / "blok.csv", path_paus=tmp_path / "paus.csv",
+        jeda_detik=0, laporkan=pesan.append, maks_blok=2,
+    )
+    assert diunduh == ["h900001"]
+    assert len(blok) == 3
