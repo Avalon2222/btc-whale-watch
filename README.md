@@ -14,6 +14,7 @@
 - **See** every whale as a bubble on the price timeline, with a link to the block explorer.
 - **Measure** price moves 15 minutes, 1 hour, and 4 hours later, against an ordinary-moment baseline.
 - **Classify** transaction patterns and test busy hours vs quiet hours with Spearman correlation.
+- **Fresh every day:** a scheduled GitHub Actions job pulls new blocks and prices and keeps a rolling 7-day window.
 - **Fetch** the latest blocks on demand, or run fully offline on the stored dataset.
 
 **Built with:** Python, pandas, NumPy, Plotly, Streamlit  
@@ -71,9 +72,15 @@ Buka `http://localhost:8501`. Jalankan tes dengan `python -m pytest tests/ -v`. 
 Memperbarui data (butuh internet, tanpa API key):
 
 ```bash
-python -m src.ambil_blok --jam 24    # unduh blok 24 jam terakhir yang belum ada (±2-5 detik per blok)
+python -m src.perbarui_harian        # semua sekaligus: blok baru, buang yang > 7 hari, lengkapi harga
+python -m src.ambil_blok --jam 24    # atau satu per satu: unduh blok 24 jam terakhir yang belum ada
 python -m src.ambil_harga            # lengkapi candle 5 menit sampai menutupi semua blok
 ```
+
+Data di repo diperbarui otomatis setiap hari sekitar 05:23 WIB oleh workflow
+[Perbarui data](.github/workflows/perbarui-data.yml). Workflow menyimpan jendela 7 hari terakhir supaya CSV
+tidak terus membengkak, menjalankan tes, lalu meng-commit hasilnya. Streamlit Cloud ikut redeploy dari commit itu.
+Workflow juga bisa dijalankan manual dari tab Actions (tombol *Run workflow*).
 
 ## Cara kerja (ringkas)
 
@@ -101,7 +108,7 @@ memang bergerak 0,1% setiap jam. Penjelasan lengkap di [docs/BELAJAR.md](docs/BE
 
 ## Temuan dari dataset tersimpan
 
-Snapshot: 428 blok, 28–31 Oktober 2026 (72 jam), ambang default 500 BTC, harga turun sekitar 3,6% sepanjang
+Snapshot awal: 428 blok, 28–31 Oktober 2026 (72 jam), ambang default 500 BTC, harga turun sekitar 3,6% sepanjang
 rentang itu.
 
 - Ada **665 transaksi ≥ 500 BTC** dalam tiga hari (dan 4.570 kalau ambangnya 100 BTC, hampir 11 per blok).
@@ -124,7 +131,8 @@ rentang itu.
   jelas tidak selalu memakai angka bulat. Filter "hanya nilai bulat" di sidebar ada untuk mengecek dugaan
   seperti ini, bukan untuk mempercayainya.
 
-Angka di atas berubah kalau slider digeser atau data diperbarui, dan memang itu tujuannya.
+Angka di atas berasal dari snapshot awal. Sejak data diperbarui otomatis tiap hari, dashboard selalu memakai
+7 hari terakhir, jadi angkanya berubah kalau slider digeser atau data diperbarui, dan memang itu tujuannya.
 
 ## Struktur folder
 
@@ -134,6 +142,7 @@ btc-whale-watch/
 ├── src/
 │   ├── ambil_blok.py          # mempool.space + blockchain.info → transaksi paus
 │   ├── ambil_harga.py         # Coinbase → candle 5 menit
+│   ├── perbarui_harian.py     # dua skrip di atas + jendela 7 hari (dipakai workflow harian)
 │   ├── muat_data.py           # baca + validasi CSV
 │   └── analisis.py            # harga saat blok, return, baseline, per jam, Spearman
 ├── data/
