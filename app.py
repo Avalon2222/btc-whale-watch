@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, laporan, muat_data, tautan
+from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, kesegaran, laporan, muat_data, tautan
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
 
@@ -162,6 +162,16 @@ else:
 if paus.empty:
     st.warning("Tidak ada transaksi yang lolos filter. Turunkan ambang atau perlebar rentang.")
     st.stop()
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Transaksi paus", paus_semua["waktu"], "harian"),
+    kesegaran.ringkas_dataset("Harga BTC 5 menit", harga["waktu"], "harian"),
+    kesegaran.ringkas_dataset("Blok Bitcoin", blok["waktu"], "harian"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_linimasa, tab_daftar, tab_dampak, tab_cara = st.tabs(["📈 Timeline", "📋 Whale list", "📊 Price impact", "🧭 How it works"])
 
@@ -525,6 +535,12 @@ with tab_dampak:
 # ---------------------------------------------------------------------------
 
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: UTXO", key="cari_istilah")
