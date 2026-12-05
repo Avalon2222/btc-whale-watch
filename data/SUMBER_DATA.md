@@ -5,6 +5,8 @@ File yang ada di repo adalah **snapshot** supaya dashboard tetap jalan tanpa int
 otomatis setiap hari (22:23 UTC) oleh `.github/workflows/perbarui-data.yml`, yang menjalankan
 `python -m src.perbarui_harian`: unduh blok baru, buang blok dan transaksi yang lebih tua dari 7 hari, lalu
 lengkapi harga. Blok yang lebih baru dari candle terakhir menunggu sampai besok supaya harganya sudah ada.
+Sekali jalan paling banyak 300 blok terbaru diunduh (blockchain.info butuh 5-10 detik per blok), jadi
+kalau ada celah panjang, jendela 7 hari terisi penuh dalam beberapa hari.
 Bisa juga manual dengan `python -m src.ambil_blok --jam 24` lalu `python -m src.ambil_harga`, atau tombol di sidebar app.
 
 ## 1. `transaksi_paus.csv` — transaksi dengan total output ≥ 50 BTC

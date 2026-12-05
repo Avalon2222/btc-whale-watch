@@ -7,7 +7,8 @@ tetapi bisa juga dari terminal:
     python -m src.perbarui_harian --hari 3   # jendela lebih pendek
 
 Langkahnya:
-  1. Unduh blok dalam jendela yang belum ada di blok.csv (src/ambil_blok.py).
+  1. Unduh blok dalam jendela yang belum ada di blok.csv (src/ambil_blok.py), paling banyak
+     300 blok terbaru sekali jalan supaya job tidak kena batas waktu.
   2. Buang blok dan transaksi paus yang sudah keluar dari jendela, supaya CSV tidak
      terus membengkak (7 hari kira-kira 1.000 blok dan 4-5 MB transaksi paus).
   3. Buang candle harga yang terlalu tua, lalu lengkapi harga (src/ambil_harga.py).
@@ -25,6 +26,9 @@ import pandas as pd
 from src import ambil_blok, ambil_harga
 
 HARI_BAWAAN = 7
+# blockchain.info butuh 5-10 detik per blok. 300 blok (±2 hari) muat dalam batas waktu job;
+# hari biasa cuma ±144 blok baru, jadi sisa unduhan yang tertunda cepat terkejar.
+MAKS_BLOK_BAWAAN = 300
 # Harga disimpan mulai 2 jam sebelum blok pertama (sama seperti ambil_harga.perbarui_csv),
 # supaya return "1 jam sebelum paus" tetap bisa dihitung untuk blok paling awal.
 JEDA_HARGA_SEBELUM_BLOK = timedelta(hours=2)
@@ -69,12 +73,12 @@ def _baca(path, kolom: list[str]) -> pd.DataFrame:
     return pd.read_csv(path, parse_dates=["waktu"])
 
 
-def perbarui(hari: float = HARI_BAWAAN, laporkan=print) -> dict:
+def perbarui(hari: float = HARI_BAWAAN, laporkan=print, maks_blok: int | None = MAKS_BLOK_BAWAAN) -> dict:
     sekarang = datetime.now(tz=UTC).replace(tzinfo=None, microsecond=0)
     batas = batas_jendela(sekarang, hari)
 
     # 1. Blok baru. Blok yang sudah tercatat di blok.csv dilewati, jadi aman diulang.
-    ambil_blok.perbarui_data(jam=hari * 24, laporkan=laporkan)
+    ambil_blok.perbarui_data(jam=hari * 24, laporkan=laporkan, maks_blok=maks_blok)
 
     # 2. Jendela bergeser untuk blok dan transaksi paus.
     blok = pangkas_sebelum(_baca(ambil_blok.PATH_BLOK, ambil_blok.KOLOM_BLOK), batas)
@@ -115,5 +119,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Segarkan blok, transaksi paus, dan harga dengan jendela bergeser.")
     parser.add_argument("--hari", type=float, default=HARI_BAWAAN,
                         help=f"berapa hari terakhir yang disimpan (default {HARI_BAWAAN})")
+    parser.add_argument("--maks-blok", type=int, default=MAKS_BLOK_BAWAAN,
+                        help=f"batas blok yang diunduh sekali jalan (default {MAKS_BLOK_BAWAAN})")
     args = parser.parse_args()
-    perbarui(hari=args.hari)
+    perbarui(hari=args.hari, maks_blok=args.maks_blok)

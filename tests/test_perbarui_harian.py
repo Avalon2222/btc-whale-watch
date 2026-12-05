@@ -49,7 +49,7 @@ def data_palsu(tmp_path, monkeypatch):
 
     waktu_blok = [sekarang - timedelta(days=10), sekarang - timedelta(days=1), sekarang - timedelta(minutes=1)]
 
-    def unduh_palsu(jam, laporkan):
+    def unduh_palsu(jam, laporkan, maks_blok=None):
         pd.DataFrame({"tinggi": [1, 2, 3], "hash": ["a", "b", "c"], "waktu": waktu_blok,
                       "jumlah_tx": 10, "jumlah_paus": 1, "btc_paus": 100.0}).to_csv(paths["blok"], index=False)
         pd.DataFrame({k: [0, 0, 0] for k in ambil_blok.KOLOM_PAUS}).assign(
@@ -87,7 +87,7 @@ def test_perbarui_jendela_bergeser(data_palsu):
 
 def test_perbarui_tanpa_blok_dalam_jendela_tidak_menimpa(data_palsu, monkeypatch):
     paths, _ = data_palsu
-    monkeypatch.setattr(ambil_blok, "perbarui_data", lambda jam, laporkan: None)
+    monkeypatch.setattr(ambil_blok, "perbarui_data", lambda jam, laporkan, maks_blok=None: None)
     pd.DataFrame({"tinggi": [1], "hash": ["a"], "waktu": ["2020-01-01 00:00:00"], "jumlah_tx": 1,
                   "jumlah_paus": 0, "btc_paus": 0.0}).to_csv(paths["blok"], index=False)
     sebelum = paths["blok"].read_text()
