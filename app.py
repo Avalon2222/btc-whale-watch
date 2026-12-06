@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, kesegaran, laporan, muat_data, panduan, tautan
+from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, kesegaran, laporan, muat_data, mulai_cepat, panduan, tautan
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
 
@@ -190,6 +190,10 @@ def tampilkan_tip(label: str) -> None:
 
 
 LABEL_TAB = ["📈 Timeline", "📋 Whale list", "📊 Price impact", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_linimasa, tab_daftar, tab_dampak, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------------------
