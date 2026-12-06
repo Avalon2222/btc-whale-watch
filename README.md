@@ -40,6 +40,16 @@ hampir tidak pernah dicek balik. Project ini mencoba mengeceknya secara sistemat
 Ini pelengkap [btc-news-volatility](https://github.com/Avalon2222/btc-news-volatility): repo itu
 mencari penyebab di berita, repo ini mencari penyebab di dalam blockchain sendiri.
 
+## 🚀 Mulai dari sini
+
+**Apa yang terjadi pada harga Bitcoin setelah paus memindahkan BTC dalam jumlah besar?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **📈 Timeline**: Lihat transaksi besar sebagai gelembung. Makin besar gelembungnya, makin banyak BTC yang dipindah.
+2. **📋 Whale list**: Cari transaksi terbesar lengkap dengan txid, alamat, dan biaya yang dibayar.
+3. **📊 Price impact**: Bandingkan pergerakan harga setelah paus bergerak dengan pergerakan harga biasa (baseline).
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
