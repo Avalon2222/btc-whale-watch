@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, kesegaran, laporan, muat_data, tautan
+from src import aksesibel, ambil_blok, ambil_harga, analisis, glosarium, kesegaran, laporan, muat_data, panduan, tautan
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
 
@@ -178,14 +178,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Blok Bitcoin", blok["waktu"], "harian"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_linimasa, tab_daftar, tab_dampak, tab_cara = st.tabs(["📈 Timeline", "📋 Whale list", "📊 Price impact", "🧭 How it works"])
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["📈 Timeline", "📋 Whale list", "📊 Price impact", "🧭 How it works"]
+tab_linimasa, tab_daftar, tab_dampak, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------------------
 # Tab 1: Timeline
 # ---------------------------------------------------------------------------
 
 with tab_linimasa:
+    tampilkan_tip(LABEL_TAB[0])
     temuan = analisis.temuan_cepat(paus)
     if temuan:
         st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
@@ -301,6 +313,7 @@ with tab_linimasa:
 # ---------------------------------------------------------------------------
 
 with tab_daftar:
+    tampilkan_tip(LABEL_TAB[1])
     teks_cari = st.text_input("🔎 Cari txid atau alamat", placeholder="tempel sebagian txid / alamat bc1q…")
     tabel = analisis.cari_transaksi(reaksi, teks_cari).sort_values("total_btc", ascending=False).copy()
     if teks_cari.strip():
@@ -400,6 +413,7 @@ with tab_daftar:
 # ---------------------------------------------------------------------------
 
 with tab_dampak:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("1. Setelah paus bergerak, seberapa jauh harga bergerak?")
     st.caption(
         "Batang biru: rata-rata |perubahan harga| setelah transaksi paus. Batang abu-abu: rata-rata |perubahan| "
@@ -541,6 +555,7 @@ with tab_dampak:
 # ---------------------------------------------------------------------------
 
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[3])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
