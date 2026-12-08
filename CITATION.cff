@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Whale Watch"
+abstract: "Someone always moves first. Transaksi Bitcoin raksasa dari blockchain publik disandingkan dengan harga per 5 menit: apakah paus menggerakkan harga, atau mengekor?"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/btc-whale-watch"
+url: "https://btc-whale-watch.streamlit.app"
+license: MIT
+date-released: "2026-10-31"
+keywords:
+  - "bitcoin"
+  - "blockchain"
+  - "cryptocurrency"
+  - "data-visualization"
+  - "event-study"
+  - "on-chain-analysis"
+  - "pandas"
+  - "plotly"
+references:
+  - type: data
+    title: "mempool.space REST API"
+    authors:
+      - name: "The Mempool Open Source Project"
+    url: "https://mempool.space/docs/api/rest"
+  - type: data
+    title: "Blockchain Data API (rawblock)"
+    authors:
+      - name: "Blockchain.com"
+    url: "https://www.blockchain.com/explorer/api/blockchain_api"
+  - type: data
+    title: "Coinbase Exchange API: candle BTC-USD"
+    authors:
+      - name: "Coinbase"
+    url: "https://docs.cdp.coinbase.com/exchange/"
