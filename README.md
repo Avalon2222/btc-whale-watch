@@ -177,6 +177,20 @@ btc-whale-watch/
   LATIHAN.md membahas versi waktu nyata.
 - **Bukan saran investasi.** Ini alat belajar untuk menguji narasi dengan data.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Whale Watch [Perangkat lunak]. GitHub. https://github.com/Avalon2222/btc-whale-watch. Aplikasi web: https://btc-whale-watch.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [mempool.space REST API](https://mempool.space/docs/api/rest), The Mempool Open Source Project
+- [Blockchain Data API (rawblock)](https://www.blockchain.com/explorer/api/blockchain_api), Blockchain.com
+- [Coinbase Exchange API: candle BTC-USD](https://docs.cdp.coinbase.com/exchange/), Coinbase
+
 ## Lisensi
 
 MIT. Data blockchain bersifat publik; harga milik Coinbase Exchange.
