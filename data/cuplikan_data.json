@@ -1,0 +1,53 @@
+{
+  "dibuat": "2026-12-09T13:15:28+07:00",
+  "berkas": {
+    "blok.csv": {
+      "nama": "blok.csv",
+      "ukuran": 108427,
+      "baris": 952,
+      "kolom": [
+        "tinggi",
+        "hash",
+        "waktu",
+        "jumlah_tx",
+        "jumlah_paus",
+        "btc_paus"
+      ],
+      "sidik": "c9191a6392d9"
+    },
+    "btc_harga_5menit.csv": {
+      "nama": "btc_harga_5menit.csv",
+      "ukuran": 138850,
+      "baris": 2047,
+      "kolom": [
+        "waktu",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "sidik": "b53dbf3fa033"
+    },
+    "transaksi_paus.csv": {
+      "nama": "transaksi_paus.csv",
+      "ukuran": 6613813,
+      "baris": 32874,
+      "kolom": [
+        "txid",
+        "waktu",
+        "tinggi_blok",
+        "jumlah_input",
+        "jumlah_output",
+        "total_btc",
+        "input_btc",
+        "fee_btc",
+        "output_terbesar_btc",
+        "alamat_terbesar",
+        "pola",
+        "bulat"
+      ],
+      "sidik": "0c23531840a6"
+    }
+  }
+}
