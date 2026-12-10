@@ -16,7 +16,7 @@ from plotly.subplots import make_subplots
 
 from src import (
     aksesibel, ambil_blok, ambil_harga, analisis, cuplikan, glosarium, kesegaran, laporan, muat_data, mulai_cepat,
-    panduan, sitasi, tautan,
+    panduan, pencarian, sitasi, tautan,
 )
 
 st.set_page_config(page_title="Whale Watch", page_icon="🐋", layout="wide")
@@ -36,6 +36,12 @@ URL_TX = "https://mempool.space/tx/{}"
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
+
+@st.cache_data(show_spinner="Memuat semua berkas data…")
+def muat_tabel_pencarian():
+    """Semua berkas tabel di data/ sebagai teks, dimuat sekali untuk kotak 🔍 Cari di semua data."""
+    return pencarian.muat_semua()
+
 
 @st.cache_data(show_spinner=False)
 def muat_semua(versi: tuple | None = None):
@@ -568,6 +574,19 @@ with tab_cara:
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
                    "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
         st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+    # APA: satu kotak pencarian untuk semua berkas data. MENGAPA: pertanyaan "kata ini ada di berkas mana?" tidak perlu
+    # membuka berkas satu per satu.
+    with st.expander(pencarian.JUDUL):
+        st.caption(pencarian.PENGANTAR)
+        kata_cari = st.text_input("Kata kunci", placeholder=f"contoh: {pencarian.CONTOH}", key="cari_data")
+        if kata_cari.strip():
+            tabel_cari = muat_tabel_pencarian()
+            hasil_cari = pencarian.cari(tabel_cari, kata_cari)
+            (st.success if hasil_cari else st.info)(pencarian.teks_ringkasan(hasil_cari, kata_cari, len(tabel_cari)))
+            if hasil_cari:
+                st.dataframe(pd.DataFrame(pencarian.tabel_hasil(hasil_cari)), hide_index=True, width="stretch")
+                for cocokan in hasil_cari:
+                    st.markdown(pencarian.contoh_markdown(cocokan, kata_cari))
     with st.expander(cuplikan.JUDUL):
         st.caption(cuplikan.PENGANTAR)
         cuplikan_lama = cuplikan.muat_cuplikan()
