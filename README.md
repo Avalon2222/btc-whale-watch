@@ -192,6 +192,24 @@ python -m src.kamus_data          # tulis ulang docs/KAMUS_DATA.md
 python -m src.kamus_data --cek    # pastikan berkas dan kolomnya masih sama (keluar 1 kalau beda)
 ```
 
+## 📆 Bandingkan dua periode
+
+Di tab penjelasan ada ekspander **📆 Bandingkan dua periode**. Pilih satu berkas data, kolom waktunya, dan satuan
+periode (tahun, bulan, minggu, hari, atau jam), lalu dua periode ditampilkan berdampingan: jumlah baris serta total
+dan rata-rata tiap kolom angka, dengan selisih dan persentase perubahannya. Bawaannya dua periode terakhir yang ada
+datanya; pada `transaksi_paus.csv` itu dua hari terbaru.
+
+Dari terminal:
+
+```bash
+python -m src.dua_periode                      # berkas contoh, dua periode terakhir
+python -m src.dua_periode data/transaksi_paus.csv waktu bulan <periode A> <periode B>
+```
+
+Semua logikanya murni di `src/dua_periode.py` dan diuji di `tests/test_dua_periode.py`. Kolom waktu dikenali dari
+isinya (tanggal ISO, tahun, atau stempel waktu Unix), kolom pengenal seperti id, kode, IMO, dan MMSI serta koordinat
+sengaja tidak dijumlahkan, dan periode yang kosong tidak ditawarkan supaya perbandingannya selalu punya isi.
+
 ## 🔍 Cari di semua data
 
 Pertanyaan yang paling sering muncul saat membuka folder `data/` adalah "kata ini ada di berkas mana?". Bagian
