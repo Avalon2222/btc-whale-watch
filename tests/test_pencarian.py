@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from src import pencarian
+from src.muat_data import POLA_VALID
 
 
 def tulis_csv(path, header, baris):
@@ -121,6 +122,10 @@ def test_tabel_hasil_dan_contoh_markdown(folder):
         "- teks: Jákarta Timur",
     ]
     assert pencarian.contoh_markdown(hasil[1], "jakarta") == "**`kota.csv`** · 1 dari 3 baris\n- kota: **Jakarta**"
+
+
+def test_kata_contoh_tidak_bergantung_ke_isi_data():
+    assert pencarian.CONTOH in POLA_VALID, "kata contoh harus nilai tetap, bukan potongan alamat yang kebetulan cocok"
 
 
 def test_kata_contoh_ditemukan_di_data_repo():

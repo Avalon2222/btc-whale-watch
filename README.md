@@ -243,7 +243,7 @@ Logikanya ada di `src/pencarian.py` dan bisa dipakai langsung dari Python:
 ```python
 from src import pencarian
 
-for cocokan in pencarian.cari_di_data("Army"):
+for cocokan in pencarian.cari_di_data("konsolidasi"):
     print(cocokan.berkas, cocokan.baris_cocok, cocokan.nama_kolom)
 ```
 

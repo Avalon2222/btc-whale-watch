@@ -8,7 +8,7 @@ sekali (di-cache) lalu :func:`cari` setiap kali kata kuncinya berubah.
 
 Dari terminal::
 
-    python -c "from src import pencarian; print(pencarian.tabel_hasil(pencarian.cari_di_data('Army')))"
+    python -c "from src import pencarian; print(pencarian.tabel_hasil(pencarian.cari_di_data('konsolidasi')))"
 """
 
 from __future__ import annotations
@@ -29,7 +29,8 @@ PENGANTAR = (
     "Ketik kata atau angka, dan semua berkas CSV/JSON di folder `data/` diperiksa sekaligus. Hasilnya "
     "menunjukkan berkas, kolom, dan contoh baris yang cocok, jadi tidak perlu membuka berkas satu per satu."
 )
-CONTOH = "Army"
+# Salah satu nilai kolom ``pola``, jadi selalu ada walaupun data harian terus berganti.
+CONTOH = "konsolidasi"
 MIN_PANJANG = 2
 MAKS_CONTOH = 5
 TERLALU_PENDEK = f"Ketik minimal {MIN_PANJANG} karakter."
